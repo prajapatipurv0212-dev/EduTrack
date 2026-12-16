@@ -9,7 +9,6 @@ import Button from '../components/Button';
 import FormInput from '../components/FormInput';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@edutrack.edu' },
   { label: 'Teacher', email: 'teacher1@edutrack.edu' },
   { label: 'Student', email: 'student1@edutrack.edu' },
   { label: 'Parent', email: 'parent1@edutrack.edu' },
@@ -120,7 +119,7 @@ export default function LoginPage() {
               <span className="font-semibold uppercase tracking-wider">Demo Accounts</span>
               <span>Pass: Demo@123</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               {DEMO_ACCOUNTS.map((acc) => {
                 const active = email === acc.email;
                 return (
