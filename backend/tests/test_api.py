@@ -39,7 +39,7 @@ class EduTrackDjangoApiTests(SimpleTestCase):
     def test_login_success_and_no_password_hash(self, mock_query, mock_exec):
         mock_query.return_value = [{
             'id': 1,
-            'full_name': 'Dr. Rajesh Verma',
+            'full_name': 'Purv Prajapati',
             'email': 'admin@edutrack.edu',
             'password_hash': self.demo_hash,
             'role': 'admin',

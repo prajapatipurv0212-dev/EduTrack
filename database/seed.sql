@@ -24,7 +24,7 @@ TRUNCATE TABLE users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO users (id, full_name, email, password_hash, role, phone, is_active) VALUES
-(1, 'Purv Prajapati', 'purvprajapati2504@gmail.com', '$2b$10$lJa94SPEYw0mY1H75q95geO1rxyX.RuAwcxYyPuUTTA37v6f12CCe', 'admin', '9810000001', 1),
+(1, 'Purv Prajapati', 'admin@edutrack.edu', '$2b$10$lJa94SPEYw0mY1H75q95geO1rxyX.RuAwcxYyPuUTTA37v6f12CCe', 'admin', '9810000001', 1),
 (2, 'Prof. Ananya Sharma', 'teacher1@edutrack.edu', '$2b$10$lJa94SPEYw0mY1H75q95geO1rxyX.RuAwcxYyPuUTTA37v6f12CCe', 'teacher', '9810000100', 1),
 (3, 'Prof. Vikram Nair', 'teacher2@edutrack.edu', '$2b$10$lJa94SPEYw0mY1H75q95geO1rxyX.RuAwcxYyPuUTTA37v6f12CCe', 'teacher', '9810000101', 1),
 (4, 'Prof. Meera Iyer', 'teacher3@edutrack.edu', '$2b$10$lJa94SPEYw0mY1H75q95geO1rxyX.RuAwcxYyPuUTTA37v6f12CCe', 'teacher', '9810000102', 1),
