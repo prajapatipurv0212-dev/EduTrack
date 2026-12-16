@@ -166,7 +166,7 @@ export default function AdminStudents() {
     setSubmitting(true);
     try {
       await api.delete(`/students/${deleteTarget.id}`);
-      showToast('Student deactivated');
+      showToast('Student deleted permanently');
       setDeleteTarget(null);
       loadStudents();
     } catch (err) {
@@ -236,7 +236,7 @@ export default function AdminStudents() {
           <Button size="sm" variant="ghost" onClick={() => openEdit(r)} title="Edit student">
             <Edit2 className="h-4 w-4" />
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(r)} title="Deactivate">
+          <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(r)} title="Delete Student">
             <Trash2 className="h-4 w-4 text-red-600" />
           </Button>
         </div>
@@ -449,9 +449,9 @@ export default function AdminStudents() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={submitting}
-        title="Deactivate Student"
-        message={`Are you sure you want to soft-delete ${deleteTarget?.full_name}?`}
-        confirmLabel="Deactivate"
+        title="Delete Student"
+        message={`Permanently delete ${deleteTarget?.full_name} and all their records from the database? This cannot be undone.`}
+        confirmLabel="Delete"
       />
     </div>
   );

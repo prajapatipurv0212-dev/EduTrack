@@ -8,7 +8,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
 from core.audit import get_client_ip, log_audit
-from core.db import execute, query
+from core.db import execute, query, with_transaction
+from core.deletion import delete_user_from_db
 from core.exceptions import ApiError
 from core.pagination import build_pagination_meta, parse_pagination
 from core.permissions import require_roles
@@ -260,3 +261,20 @@ class UserResetPasswordView(APIView):
         execute('UPDATE users SET password_hash = %s WHERE id = %s', [pw_hash, user_id])
         log_audit(request.user.id, 'USER_PASSWORD_RESET', 'users', user_id, {'email': rows[0]['email']}, get_client_ip(request))
         return api_response('User password reset successfully')
+
+
+class UserDetailView(APIView):
+    permission_classes = [require_roles('admin')]
+
+    def delete(self, request, user_id):
+        with with_transaction():
+            deleted = delete_user_from_db(user_id, request.user.id)
+        log_audit(
+            request.user.id,
+            'USER_DELETED',
+            'users',
+            user_id,
+            {'email': deleted['email'], 'role': deleted['role']},
+            get_client_ip(request),
+        )
+        return api_response('User deleted permanently from database')

@@ -75,7 +75,7 @@ export default function AdminTeachers() {
     setSubmitting(true);
     try {
       await api.delete(`/teachers/${deleteTarget.id}`);
-      showToast('Teacher deactivated');
+      showToast('Teacher deleted permanently');
       setDeleteTarget(null);
       load();
     } catch (err) {
@@ -104,7 +104,7 @@ export default function AdminTeachers() {
           <Button size="sm" variant="ghost" onClick={() => viewWorkload(r.id)} title="View Workload">
             <Briefcase className="h-4 w-4 text-blue-600" />
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(r)} title="Deactivate">
+          <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(r)} title="Delete Teacher">
             <Trash2 className="h-4 w-4 text-red-600" />
           </Button>
         </div>
@@ -181,9 +181,9 @@ export default function AdminTeachers() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={submitting}
-        title="Deactivate Teacher"
-        message={`Deactivate ${deleteTarget?.full_name}?`}
-        confirmLabel="Deactivate"
+        title="Delete Teacher"
+        message={`Permanently delete ${deleteTarget?.full_name} and their assignments/timetable from the database? This cannot be undone.`}
+        confirmLabel="Delete"
       />
     </div>
   );

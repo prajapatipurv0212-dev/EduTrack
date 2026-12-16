@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from core.audit import get_client_ip, log_audit
 from core.db import execute, query, with_transaction
+from core.deletion import delete_student_from_db, delete_teacher_from_db
 from core.exceptions import ApiError
 from core.ownership import (
     assert_can_access_student,
@@ -404,13 +405,9 @@ class StudentDetailView(APIView):
     def delete(self, request, student_id):
         _require_admin(request.user)
         with with_transaction():
-            existing = query('SELECT id, user_id FROM students WHERE id = %s AND is_active = 1 LIMIT 1', [student_id])
-            if not existing:
-                raise ApiError(404, 'Student not found')
-            execute('UPDATE students SET is_active = 0 WHERE id = %s', [student_id])
-            execute('UPDATE users SET is_active = 0 WHERE id = %s', [existing[0]['user_id']])
+            delete_student_from_db(student_id, request.user.id)
         log_audit(request.user.id, 'STUDENT_DELETED', 'students', student_id, None, get_client_ip(request))
-        return api_response('Student deactivated successfully')
+        return api_response('Student deleted permanently from database')
 
 
 class StudentGuardianView(APIView):
@@ -578,13 +575,9 @@ class TeacherDetailView(APIView):
 
     def delete(self, request, teacher_id):
         with with_transaction():
-            existing = query('SELECT id, user_id FROM teachers WHERE id = %s AND is_active = 1 LIMIT 1', [teacher_id])
-            if not existing:
-                raise ApiError(404, 'Teacher not found')
-            execute('UPDATE teachers SET is_active = 0 WHERE id = %s', [teacher_id])
-            execute('UPDATE users SET is_active = 0 WHERE id = %s', [existing[0]['user_id']])
+            delete_teacher_from_db(teacher_id, request.user.id)
         log_audit(request.user.id, 'TEACHER_DELETED', 'teachers', teacher_id, None, get_client_ip(request))
-        return api_response('Teacher deactivated successfully')
+        return api_response('Teacher deleted permanently from database')
 
 
 class TeacherWorkloadView(APIView):

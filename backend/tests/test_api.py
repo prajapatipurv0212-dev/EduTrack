@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 from unittest.mock import patch
 import bcrypt
@@ -107,3 +108,48 @@ class EduTrackDjangoApiTests(SimpleTestCase):
         csv_res = self.client.get('/api/reports/attendance?format=csv')
         self.assertEqual(csv_res.status_code, 200)
         self.assertEqual(csv_res['Content-Type'], 'text/csv')
+
+    @patch('apps.academics.views.log_audit')
+    @patch('apps.academics.views.delete_student_from_db')
+    @patch('apps.academics.views.with_transaction', side_effect=contextlib.nullcontext)
+    @patch('core.authentication.query')
+    def test_admin_delete_student(self, mock_auth_query, _mock_tx, mock_del, _mock_audit):
+        mock_auth_query.return_value = [{'id': 1, 'full_name': 'Purv Prajapati', 'email': 'admin@edutrack.edu', 'role': 'admin', 'phone': None, 'is_active': 1}]
+        token = make_token(1, 'admin')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        res = self.client.delete('/api/students/10')
+        self.assertEqual(res.status_code, 200)
+        mock_del.assert_called_once_with(10, 1)
+
+    @patch('apps.academics.views.log_audit')
+    @patch('apps.academics.views.delete_teacher_from_db')
+    @patch('apps.academics.views.with_transaction', side_effect=contextlib.nullcontext)
+    @patch('core.authentication.query')
+    def test_admin_delete_teacher(self, mock_auth_query, _mock_tx, mock_del, _mock_audit):
+        mock_auth_query.return_value = [{'id': 1, 'full_name': 'Purv Prajapati', 'email': 'admin@edutrack.edu', 'role': 'admin', 'phone': None, 'is_active': 1}]
+        token = make_token(1, 'admin')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        res = self.client.delete('/api/teachers/5')
+        self.assertEqual(res.status_code, 200)
+        mock_del.assert_called_once_with(5, 1)
+
+    @patch('apps.auth_users.views.log_audit')
+    @patch('apps.auth_users.views.delete_user_from_db', return_value={'id': 40, 'email': 'parent1@edutrack.edu', 'role': 'parent'})
+    @patch('apps.auth_users.views.with_transaction', side_effect=contextlib.nullcontext)
+    @patch('core.authentication.query')
+    def test_admin_delete_parent_user(self, mock_auth_query, _mock_tx, mock_del, _mock_audit):
+        mock_auth_query.return_value = [{'id': 1, 'full_name': 'Purv Prajapati', 'email': 'admin@edutrack.edu', 'role': 'admin', 'phone': None, 'is_active': 1}]
+        token = make_token(1, 'admin')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        res = self.client.delete('/api/users/40')
+        self.assertEqual(res.status_code, 200)
+        mock_del.assert_called_once_with(40, 1)
+
+    @patch('apps.auth_users.views.with_transaction', side_effect=contextlib.nullcontext)
+    @patch('core.authentication.query')
+    def test_admin_cannot_delete_self(self, mock_auth_query, _mock_tx):
+        mock_auth_query.return_value = [{'id': 1, 'full_name': 'Purv Prajapati', 'email': 'admin@edutrack.edu', 'role': 'admin', 'phone': None, 'is_active': 1}]
+        token = make_token(1, 'admin')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        res = self.client.delete('/api/users/1')
+        self.assertEqual(res.status_code, 400)
